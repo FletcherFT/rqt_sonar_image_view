@@ -1,7 +1,9 @@
-<library path="lib/librqt_sonar_image_view">
-  <class name="rqt_sonar_image_view/ImageView" type="rqt_sonar_image_view::ImageView" base_class_type="rqt_gui_cpp::Plugin">
+<library path="rqt_sonar_image_view">
+  <class name="rqt_sonar_image_view/ImageView"
+         type="rqt_sonar_image_view::ImageView"
+         base_class_type="rqt_gui_cpp::Plugin">
     <description>
-      A GUI plugin to view a acoustic_msgs/SonarImage topic.
+      A GUI plugin to view a marine_acoustic_msgs/ProjectedSonarImage (or related) topic.
     </description>
     <qtgui>
       <group>
@@ -11,7 +13,7 @@
       </group>
       <label>Sonar Image View</label>
       <icon type="theme">image-x-generic</icon>
-      <statustip>A GUI plugin for viewing acoustic_msgs/SonarImage topics.</statustip>
+      <statustip>A GUI plugin for viewing marine_acoustic_msgs imaging sonar topics.</statustip>
     </qtgui>
   </class>
 </library>

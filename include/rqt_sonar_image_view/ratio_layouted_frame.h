@@ -52,7 +52,7 @@ class RatioLayoutedFrame : public QFrame {
   Q_OBJECT
 
  public:
-  RatioLayoutedFrame(QWidget* parent, Qt::WindowFlags flags = 0);
+  RatioLayoutedFrame(QWidget* parent, Qt::WindowFlags flags = Qt::WindowFlags());
 
   virtual ~RatioLayoutedFrame();
 

@@ -1,26 +1,27 @@
-cmake_minimum_required(VERSION 3.0.2)
-
+cmake_minimum_required(VERSION 3.10)
 project(rqt_sonar_image_view)
 
-add_compile_options(-std=c++11)
+# C++ + Qt automagic
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
 
-# Load catkin and all dependencies required for this package
-find_package(catkin REQUIRED COMPONENTS
-              rqt_gui
-              rqt_gui_cpp
-              image_transport
-              marine_acoustic_msgs
-              sonar_image_proc
-              geometry_msgs
-              cv_bridge)
+find_package(ament_cmake REQUIRED)
+find_package(rqt_gui_cpp REQUIRED)
+find_package(pluginlib REQUIRED)
+find_package(class_loader REQUIRED)
+find_package(Qt5Widgets REQUIRED)
+find_package(image_transport REQUIRED)
+find_package(cv_bridge REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(marine_acoustic_msgs REQUIRED)
+find_package(Boost REQUIRED COMPONENTS filesystem system)
+find_package(rclcpp_components REQUIRED)
+find_package(sonar_image_proc REQUIRED)
 
-if("${qt_gui_cpp_USE_QT_MAJOR_VERSION} " STREQUAL "5 ")
-  find_package(Qt5Widgets REQUIRED)
-else()
-  find_package(Qt4 COMPONENTS QtCore QtGui REQUIRED)
-  include(${QT_USE_FILE})
-endif()
-
+# Headers / sources
 set(rqt_sonar_image_view_SRCS
   src/rqt_sonar_image_view/image_view.cpp
   src/rqt_sonar_image_view/ratio_layouted_frame.cpp
@@ -31,76 +32,67 @@ set(rqt_sonar_image_view_HDRS
   include/rqt_sonar_image_view/ratio_layouted_frame.h
 )
 
+set(CMAKE_AUTOUIC_SEARCH_PATHS "${CMAKE_CURRENT_SOURCE_DIR}/resource")
+
 set(rqt_sonar_image_view_UIS
   resource/image_view.ui
 )
 
-set(rqt_sonar_image_view_INCLUDE_DIRECTORIES
-  include
-  "${CATKIN_DEVEL_PREFIX}/${CATKIN_GLOBAL_INCLUDE_DESTINATION}"
+add_library(${PROJECT_NAME} SHARED
+  ${rqt_sonar_image_view_SRCS}
+  ${rqt_sonar_image_view_HDRS}
+  ${rqt_sonar_image_view_UIS}
 )
-if(NOT EXISTS "${CATKIN_DEVEL_PREFIX}/${CATKIN_GLOBAL_INCLUDE_DESTINATION}")
-  file(MAKE_DIRECTORY "${CATKIN_DEVEL_PREFIX}/${CATKIN_GLOBAL_INCLUDE_DESTINATION}")
-endif()
 
-catkin_package(
-  INCLUDE_DIRS ${rqt_sonar_image_view_INCLUDE_DIRECTORIES}
-  LIBRARIES ${PROJECT_NAME}
-  CATKIN_DEPENDS rqt_gui
-                rqt_gui_cpp
-                image_transport
-                marine_acoustic_msgs
-                cv_bridge
-                geometry_msgs
+target_include_directories(${PROJECT_NAME} PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
 )
-catkin_python_setup()
 
-if("${qt_gui_cpp_USE_QT_MAJOR_VERSION} " STREQUAL "5 ")
-  qt5_wrap_cpp(rqt_sonar_image_view_MOCS ${rqt_sonar_image_view_HDRS})
-else()
-  qt4_wrap_cpp(rqt_sonar_image_view_MOCS ${rqt_sonar_image_view_HDRS})
-endif()
+# Link Qt + ROS deps
+target_link_libraries(${PROJECT_NAME}
+  Qt5::Widgets
+)
 
-# ensure generated header files are being created in the devel space
-set(_cmake_current_binary_dir "${CMAKE_CURRENT_BINARY_DIR}")
-set(CMAKE_CURRENT_BINARY_DIR "${CATKIN_DEVEL_PREFIX}/${CATKIN_GLOBAL_INCLUDE_DESTINATION}")
-if("${qt_gui_cpp_USE_QT_MAJOR_VERSION} " STREQUAL "5 ")
-  qt5_wrap_ui(rqt_sonar_image_view_UIS_H ${rqt_sonar_image_view_UIS})
-else()
-  qt4_wrap_ui(rqt_sonar_image_view_UIS_H ${rqt_sonar_image_view_UIS})
-endif()
-set(CMAKE_CURRENT_BINARY_DIR "${_cmake_current_binary_dir}")
+ament_target_dependencies(${PROJECT_NAME}
+  rqt_gui_cpp
+  pluginlib
+  class_loader
+  image_transport
+  cv_bridge
+  geometry_msgs
+  marine_acoustic_msgs
+  sonar_image_proc
+)
 
-include_directories(${rqt_sonar_image_view_INCLUDE_DIRECTORIES} ${catkin_INCLUDE_DIRS})
-add_library(${PROJECT_NAME} ${rqt_sonar_image_view_SRCS} ${rqt_sonar_image_view_MOCS} ${rqt_sonar_image_view_UIS_H})
-target_link_libraries(${PROJECT_NAME} ${catkin_LIBRARIES})
-if("${qt_gui_cpp_USE_QT_MAJOR_VERSION} " STREQUAL "5 ")
-  target_link_libraries(${PROJECT_NAME} Qt5::Widgets)
-else()
-  target_link_libraries(${PROJECT_NAME} ${QT_QTCORE_LIBRARY} ${QT_QTGUI_LIBRARY})
-endif()
-
-find_package(class_loader)
+# Hide symbols (same as in ROS1)
 class_loader_hide_library_symbols(${PROJECT_NAME})
 
-install(FILES plugin.xml
-  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
-)
+# Export plugin description for rqt
+pluginlib_export_plugin_description_file(rqt_gui plugin.xml)
 
-install(DIRECTORY resource
-  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
-)
-
+# Install
 install(TARGETS ${PROJECT_NAME}
-  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  RUNTIME DESTINATION ${CATKIN_GLOBAL_BIN_DESTINATION}
-)
-
-catkin_install_python(PROGRAMS scripts/rqt_sonar_image_view
-  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
 )
 
 install(DIRECTORY include/${PROJECT_NAME}/
-  DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
+  DESTINATION include/${PROJECT_NAME}
+  FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp"
 )
+
+install(FILES plugin.xml
+  DESTINATION share/${PROJECT_NAME}
+)
+
+install(DIRECTORY resource
+  DESTINATION share/${PROJECT_NAME}
+)
+
+install(PROGRAMS scripts/rqt_sonar_image_view
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+ament_package()

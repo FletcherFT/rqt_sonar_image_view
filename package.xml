@@ -1,34 +1,36 @@
-<package>
+<?xml version="1.0"?>
+<package format="3">
   <name>rqt_sonar_image_view</name>
   <version>0.0.1</version>
   <description>rqt_sonar_image_view provides a GUI plugin for displaying images using sonar_image_proc.</description>
+
   <maintainer email="amarburg@uw.edu">Aaron Marburg</maintainer>
   <author email="amarburg@uw.edu">Aaron Marburg</author>
-
   <license>BSD</license>
 
   <url type="repository">https://github.com/apl-ocean-engineering/rqt_sonar_image_view</url>
   <url type="bugtracker">https://github.com/apl-ocean-engineering/rqt_sonar_image_view</url>
 
-  <buildtool_depend>catkin</buildtool_depend>
+  <!-- Build system -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
 
-  <build_depend>cv_bridge</build_depend>
-  <build_depend>geometry_msgs</build_depend>
-  <build_depend>image_transport</build_depend>
+  <!-- Qt (resolved by rosdep) -->
   <build_depend>qtbase5-dev</build_depend>
-  <build_depend>rqt_gui</build_depend>
-  <build_depend>rqt_gui_cpp</build_depend>
-  <build_depend>sonar_image_proc</build_depend>
-  <build_depend>marine_acoustic_msgs</build_depend>
+  <exec_depend>qtbase5-dev</exec_depend>
 
-  <run_depend>cv_bridge</run_depend>
-  <run_depend>geometry_msgs</run_depend>
-  <run_depend>image_transport</run_depend>
-  <run_depend>rqt_gui</run_depend>
-  <run_depend>rqt_gui_cpp</run_depend>
-  <run_depend>marine_acoustic_msgs</run_depend>
+  <!-- ROS 2 deps -->
+  <depend>rqt_gui</depend>
+  <depend>rqt_gui_cpp</depend>
+  <depend>pluginlib</depend>
+  <depend>class_loader</depend>
+  <depend>image_transport</depend>
+  <depend>cv_bridge</depend>
+  <depend>geometry_msgs</depend>
+  <depend>marine_acoustic_msgs</depend>
+  <depend>sonar_image_proc</depend>
 
   <export>
-    <rqt_gui plugin="${prefix}/plugin.xml"/>
+    <build_type>ament_cmake</build_type>
+    <!-- pluginlib_export_plugin_description_file handles the rqt plugin export -->
   </export>
 </package>
