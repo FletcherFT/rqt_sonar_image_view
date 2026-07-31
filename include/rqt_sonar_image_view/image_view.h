@@ -10,7 +10,7 @@
 #include <vector>
 
 #include <rclcpp/rclcpp.hpp>
-#include <rqt_gui_cpp/plugin.h>
+#include <rqt_gui_cpp/plugin.hpp>
 
 #include <geometry_msgs/msg/point.hpp>
 #include <sensor_msgs/msg/image.hpp>

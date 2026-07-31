@@ -52,18 +52,27 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 # Link Qt + ROS deps
 target_link_libraries(${PROJECT_NAME}
   Qt5::Widgets
+  ${geometry_msgs_TARGETS}
+  ${marine_acoustic_msgs_TARGETS}
+  class_loader::class_loader
+  cv_bridge::cv_bridge
+  image_transport::image_transport
+  pluginlib::pluginlib
+  rqt_gui_cpp::rqt_gui_cpp
+  sonar_image_proc::sonar_image_proc
+  sonar_image_proc::sonar_image_proc_components
 )
 
-ament_target_dependencies(${PROJECT_NAME}
-  rqt_gui_cpp
-  pluginlib
-  class_loader
-  image_transport
-  cv_bridge
-  geometry_msgs
-  marine_acoustic_msgs
-  sonar_image_proc
-)
+# ament_target_dependencies(${PROJECT_NAME}
+#   rqt_gui_cpp
+#   pluginlib
+#   class_loader
+#   image_transport
+#   cv_bridge
+#   geometry_msgs
+#   marine_acoustic_msgs
+#   sonar_image_proc
+# )
 
 # Hide symbols (same as in ROS1)
 class_loader_hide_library_symbols(${PROJECT_NAME})
